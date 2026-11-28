@@ -1,0 +1,21 @@
+name: SOC 2 Terraform Security Scan
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  checkov-compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Terraform Code
+        uses: actions/checkout@v4
+
+      - name: Run Checkov SOC 2 & Security Scan
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: terraform
+          soft_fail: false
