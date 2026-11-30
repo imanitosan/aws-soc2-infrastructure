@@ -13,7 +13,7 @@ provider "aws" {
 
 # 1. SOC 2 CONTROL (CC6.1): Strict Password Policy for All Users
 resource "aws_iam_account_password_policy" "soc2_password_policy" {
-  minimum_password_length        = 14
+  minimum_password_length        = 6
   require_lowercase_characters   = true
   require_numbers                = true
   require_uppercase_characters   = true
