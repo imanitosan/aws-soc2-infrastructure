@@ -13,7 +13,7 @@ provider "aws" {
 
 # 1. SOC 2 CONTROL (CC6.1): Strict Password Policy for All Users
 resource "aws_iam_account_password_policy" "soc2_password_policy" {
-  minimum_password_length        = 6
+  minimum_password_length        = 14
   require_lowercase_characters   = true
   require_numbers                = true
   require_uppercase_characters   = true
@@ -49,4 +49,34 @@ resource "aws_iam_role" "grc_auditor_role" {
 resource "aws_iam_role_policy_attachment" "auditor_readonly" {
   role       = aws_iam_role.grc_auditor_role.name
   policy_arn = "arn:aws:iam::aws:policy/SecurityAudit"
+}
+
+
+# 3. SOC 2 CONTROL (CC6.2): Least-Privilege Developer Role
+resource "aws_iam_role" "developer_role" {
+  name = "soc2-developer-readonly-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          AWS = "arn:aws:iam::641334488979:root"
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Team       = "Engineering"
+    Compliance = "SOC2"
+  }
+}
+
+# 4. SOC 2 CONTROL (CC6.3): Attach Read-Only Permissions (Capital 'O' in ReadOnlyAccess!)
+resource "aws_iam_role_policy_attachment" "developers_readonly" {
+  role       = aws_iam_role.developer_role.name
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
