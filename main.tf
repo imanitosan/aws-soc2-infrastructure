@@ -81,8 +81,26 @@ resource "aws_iam_role" "developer_role" {
   }
 }
 
-# 4. SOC 2 CONTROL (CC6.3): Attach Read-Only Permissions
-resource "aws_iam_role_policy_attachment" "developers_readonly" {
-  role       = aws_iam_role.developer_role.name
-  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+# 4. SOC 2 CONTROL (CC6.3): Custom Least-Privilege Read-Only Policy
+resource "aws_iam_role_policy" "developers_scoped_readonly" {
+  name = "soc2-developer-scoped-readonly"
+  role = aws_iam_role.developer_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "AllowScopedReadOnlyInspection"
+        Effect = "Allow"
+        Action = [
+          "ec2:Describe*",
+          "cloudwatch:Get*",
+          "cloudwatch:List*",
+          "logs:Describe*",
+          "logs:Get*"
+        ]
+        Resource = "*"
+      }
+    ]
+  })
 }
